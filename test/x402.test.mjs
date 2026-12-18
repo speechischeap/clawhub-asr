@@ -281,7 +281,10 @@ test('invalid duration, streaming, price ceiling, unsupported asset/network, and
   await assert.rejects(run(create(join(dir, 'limited.json')), { signer: limited.signer,
     fetchImpl: async () => json({ message: 'Too many quote requests' }, 429, { 'Retry-After': '30' }) }), /no payment was signed.*retry after 30 seconds/);
   assert.equal(limited.count(), 0);
-  assert.equal(parseArgs(create(join(dir, 'six.json')).map(arg => arg === '200' ? '6' : arg)).body.input_duration, 6);
+  assert.equal(parseArgs(create(join(dir, 'short.json')).map(arg => arg === '200' ? '2.5' : arg)).body.input_duration, 2.5);
+  for (const duration of ['0', '-1', '86401']) {
+    assert.throws(() => parseArgs(create(join(dir, 'bad.json')).map(arg => arg === '200' ? duration : arg)), /--duration must be a positive number up to 86400 seconds/);
+  }
   assert.equal(parseArgs(create(join(dir, 'day.json')).map(arg => arg === '200' ? '86400' : arg)).body.input_duration, 86400);
 });
 
